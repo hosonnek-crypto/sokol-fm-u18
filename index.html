@@ -18,6 +18,7 @@
       --sp: #10b981;
       --game: #a855f7;
       --role: #ec4899;
+      --success: #22c55e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 20px; }
@@ -30,6 +31,10 @@
     .btn:hover { background: var(--card-hover); border-color: var(--accent); }
     .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
     .btn-primary:hover { background: #0369a1; }
+    .btn-success { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; padding: 5px 10px; font-size: 0.8rem; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
     .tab-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s; }
     .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
@@ -39,7 +44,7 @@
     .roster-pill { background: var(--card); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); color: #e2e8f0; }
     .roster-pill strong { color: var(--accent); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; }
-    .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; gap: 10px; }
+    .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; gap: 10px; position: relative; }
     .day-card:hover, .day-card.selected { border-color: var(--accent); background: var(--card-hover); transform: translateY(-2px); }
     .day-title { font-size: 1.1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
     .headcount { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
@@ -49,7 +54,7 @@
     .b-sp { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .b-game { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
     .b-opt { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-    .b-role { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+    .b-done { background: rgba(34, 197, 94, 0.2); color: #86efac; }
     .card-desc { font-size: 0.85rem; color: var(--muted); }
     .detail-box { margin-top: 22px; background: var(--card); border: 1px solid var(--accent); border-radius: 14px; padding: 22px; }
     .detail-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
@@ -64,12 +69,30 @@
     th { background: #0b1120; color: var(--accent); font-weight: 600; }
     tr:last-child td { border-bottom: none; }
     .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    /* Log / Notes box */
+    .log-panel { margin-top: 20px; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .log-panel h4 { color: #86efac; margin-bottom: 12px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; }
+    .form-row label { font-size: 0.88rem; color: #cbd5e1; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    input[type="date"], textarea { background: #0f172a; border: 1px solid var(--border); color: #f8fafc; border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
+    textarea { width: 100%; min-height: 90px; resize: vertical; margin-bottom: 12px; }
+    .toast { display: none; margin-left: 12px; color: #86efac; font-size: 0.88rem; font-weight: 600; }
+    /* Archive folders */
+    .folder-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .folder-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .folder-btn.active { background: var(--success); color: #0f172a; border-color: var(--success); }
+    .archive-list { display: flex; flex-direction: column; gap: 12px; }
+    .archive-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .archive-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .archive-note { font-size: 0.92rem; color: #f1f5f9; white-space: pre-wrap; }
+    .empty-state { color: var(--muted); font-size: 0.9rem; padding: 24px; text-align: center; background: var(--card); border-radius: 10px; border: 1px dashed var(--border); }
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .header-actions, .tabs { display: none !important; }
+      .header-actions, .tabs, .log-panel, .folder-tabs, .btn-danger { display: none !important; }
       .tab-content { display: block !important; margin-bottom: 24px; page-break-inside: avoid; }
-      .day-card, .detail-box, table, .detail-section, .roster-bar { background: #fff; color: #000; border: 1px solid #ccc; }
-      .card-desc, .subtitle, .detail-section li, .headcount { color: #333; }
+      .day-card, .detail-box, table, .detail-section, .roster-bar, .archive-item { background: #fff; color: #000; border: 1px solid #ccc; }
+      .card-desc, .subtitle, .detail-section li, .headcount, .archive-meta, .archive-note { color: #333; }
     }
   </style>
 </head>
@@ -78,7 +101,7 @@
     <header>
       <div>
         <h1>TJ Sokol FM U18 Extraliga – Expertní Dashboard</h1>
-        <div class="subtitle">Leden 2027 (bez zápasů) • Organizace podle reálných počtů hráček &amp; metodika na 2 kurty / Centr</div>
+        <div class="subtitle">Leden 2027 (bez zápasů) • Organizace, evidence odjetých tréninků &amp; složky poznámek</div>
       </div>
       <div class="header-actions">
         <a class="btn btn-primary" href="https://docs.google.com/document/d/1U7myGfUJnR0lu5Fy8hHZ-CRA3w67oGoltfhy8Q-j7oc/edit" target="_blank">📝 Tréninkový deník</a>
@@ -89,6 +112,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" onclick="openTab('plan', this)">📅 Týdenní plán &amp; Logistika</button>
+      <button class="tab-btn" onclick="openTab('archive', this)">🗂️ Archiv tréninků (Složky)</button>
       <button class="tab-btn" onclick="openTab('coaches', this)">👥 Role trenérů (2 kurty)</button>
       <button class="tab-btn" onclick="openTab('positions', this)">🎯 Trénink podle postů</button>
       <button class="tab-btn" onclick="openTab('games', this)">🏐 Dohrávky &amp; Hry se zadáním</button>
@@ -108,27 +132,42 @@
       <div class="grid" id="days-grid">
         <div class="day-card selected" id="card-po" onclick="showDay('po', this)">
           <div class="day-title">Pondělí <span class="headcount">12 hráček</span></div>
-          <span class="badge b-plyo">Intenzivní Plyo</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="badge b-plyo">Intenzivní Plyo</span>
+            <span class="badge b-done" id="badge-done-po" style="display:none;">✓ Uloženo</span>
+          </div>
           <div class="card-desc">Ideální počet pro 2×6 nebo stanoviště po 4. Max. kvalita odrazu + technika servis/přihrávka.</div>
         </div>
         <div class="day-card" id="card-ut" onclick="showDay('ut', this)">
           <div class="day-title">Úterý <span class="headcount">14 hráček</span></div>
-          <span class="badge b-gym">Posilovna</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="badge b-gym">Posilovna</span>
+            <span class="badge b-done" id="badge-done-ut" style="display:none;">✓ Uloženo</span>
+          </div>
           <div class="card-desc">Silový základ s kondičním. Na kurtu +1S, +1U → 7 útočnic. Nízký objem skoků, vysoká kvalita HČJ.</div>
         </div>
         <div class="day-card" id="card-st" onclick="showDay('st', this)">
           <div class="day-title">Středa <span class="headcount">Dobrovolný</span></div>
-          <span class="badge b-opt">Regenerace</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="badge b-opt">Regenerace</span>
+            <span class="badge b-done" id="badge-done-st" style="display:none;">✓ Uloženo</span>
+          </div>
           <div class="card-desc">Individuální technika podle postů (nahrávačky, libera, servis) + mobilita a uvolnění.</div>
         </div>
         <div class="day-card" id="card-ct" onclick="showDay('ct', this)">
           <div class="day-title">Čtvrtek <span class="headcount">19 hráček</span></div>
-          <span class="badge b-plyo">Extenzivní Plyo</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="badge b-plyo">Extenzivní Plyo</span>
+            <span class="badge b-done" id="badge-done-ct" style="display:none;">✓ Uloženo</span>
+          </div>
           <div class="card-desc">Největší počet (+5 juniorek). Nutné využít <strong>2 kurty</strong> paralelně! Rychlost, blok/smeč a 6v6 se zadáním.</div>
         </div>
         <div class="day-card" id="card-pa" onclick="showDay('pa', this)">
           <div class="day-title">Pátek <span class="headcount">12 hráček</span></div>
-          <span class="badge b-game">Herní přenos</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="badge b-game">Herní přenos</span>
+            <span class="badge b-done" id="badge-done-pa" style="display:none;">✓ Uloženo</span>
+          </div>
           <div class="card-desc">Základní kádr 12 hráček. Perfektní na <strong>Centr 6v6</strong> – ostrý zápasový přenos (K1/K2, tlak).</div>
         </div>
       </div>
@@ -136,7 +175,25 @@
       <div id="day-detail" class="detail-box"></div>
     </div>
 
-    <!-- TAB 2: ROLE TRENÉRŮ -->
+    <!-- TAB 2: ARCHIV TRÉNINKŮ (SLOŽKY) -->
+    <div id="archive" class="tab-content">
+      <div class="info-banner">
+        <strong>Složky uložených tréninků:</strong> Všechna odkliknutí a poznámky se ukládají do paměti tohoto prohlížeče a automaticky se třídí do složek podle dne (<strong>Pondělí, Úterý, Čtvrtek, Pátek</strong> + volitelně Středa).
+      </div>
+      <div class="header-actions" style="margin-bottom: 16px;">
+        <button class="btn" onclick="exportArchive()">📋 Zkopírovat vše (do Deníku)</button>
+      </div>
+      <div class="folder-tabs" id="folder-tabs">
+        <button class="folder-btn active" onclick="openFolder('po', this)">📁 Pondělí (<span id="count-po">0</span>)</button>
+        <button class="folder-btn" onclick="openFolder('ut', this)">📁 Úterý (<span id="count-ut">0</span>)</button>
+        <button class="folder-btn" onclick="openFolder('ct', this)">📁 Čtvrtek (<span id="count-ct">0</span>)</button>
+        <button class="folder-btn" onclick="openFolder('pa', this)">📁 Pátek (<span id="count-pa">0</span>)</button>
+        <button class="folder-btn" onclick="openFolder('st', this)">📁 Středa (<span id="count-st">0</span>)</button>
+      </div>
+      <div id="archive-list" class="archive-list"></div>
+    </div>
+
+    <!-- TAB 3: ROLE TRENÉRŮ -->
     <div id="coaches" class="tab-content">
       <div class="info-banner">
         <strong>Klíčové pravidlo pro 2 trenéry:</strong> Trenér nemůže zároveň kvalitně opravovat techniku servisu a sledovat přesnost nahrávačky. Řešením je <strong>rozdělení podle zóny / sítě</strong>: jeden trenér řídí "přesnou a rychlou práci u sítě", druhý řídí "akci ze zadní čáry / servis-přihrávku". U 19 hráček ve čtvrtek se zásadně hraje na 2 kurty.
@@ -178,7 +235,7 @@
       </table>
     </div>
 
-    <!-- TAB 3: TRÉNINK PODLE POSTŮ -->
+    <!-- TAB 4: TRÉNINK PODLE POSTŮ -->
     <div id="positions" class="tab-content">
       <div class="sub-grid">
         <div class="detail-section">
@@ -186,8 +243,8 @@
           <ul>
             <li><strong>Rytmus a nohy:</strong> Náběh pod míč z různých výchozích bodů (po příjmu, po obraně v poli), zastavení a kolmá osa těla.</li>
             <li><strong>Rychlost a výška:</strong> Sjednocení tempa na kůly (1. sled s blokařkou vs. kůl pro smečařky/univerzálky).</li>
-            <li><strong>Klamání bloku:</strong> Neutralizace těla před nahrávkou (nez prozrazovat směr rameny ani pohledem).</li>
-            <li><strong>Nahrávka z těžšího příjmu:</strong> Odbití prsty vs. bagr za 3metrovou čáru, skákací nahrávka a řešení "těsných" míčů u sítě (ulívka, jednonožka).</li>
+            <li><strong>Klamání bloku:</strong> Neutralizace těla před nahrávkou (neprozrazovat směr rameny ani pohledem).</li>
+            <li><strong>Nahrávka z těžšího příjmu:</strong> Odbití prsty vs. bagr za 3metrovou čáru, skákací nahrávka a řešení "těsných" míčů u sítě.</li>
           </ul>
         </div>
         <div class="detail-section">
@@ -213,7 +270,7 @@
           <ul>
             <li><strong>Útok ze zóny 2 a 1 (pipe/zadní):</strong> Čtení bloku z opačné strany sítě, odskok z bloku do rozběhu na útok.</li>
             <li><strong>Řešení "těžkých" vysokých míčů:</strong> Schopnost uložit míč po nepřesné nahrávce (hra do bloku / vysoká diagonála) bez zbytečné chyby.</li>
-            <li><strong>Obrana v poli a nouzová nahrávka:</strong> Když nahrávačka brání první míč, univerzálka okamžitě nahrává (bagrem nebo prsty) do kůlu.</li>
+            <li><strong>Obrana v poli a nouzová nahrávka:</strong> Když nahrávačka brání první míč, univerzálka okamžitě nahrává do kůlu.</li>
           </ul>
         </div>
         <div class="detail-section">
@@ -221,14 +278,14 @@
           <ul>
             <li><strong>Platforma a úhel paží:</strong> Minimální pohyb pažemi, práce nohama do přesného postavení před kontaktem.</li>
             <li><strong>Komunikace ve švech:</strong> Přebírání odpovědnosti za prostor mezi smečařkami ("Já!" / "Tvoje!").</li>
-            <li><strong>Obrana v poli &amp; čtení útoku:</strong> Přesun na základě postavení vlastního bloku, reakční pády (rybička, překulení).</li>
+            <li><strong>Obrana v poli &amp; čtení útoku:</strong> Přesun na základě postavení vlastního bloku, reakční pády.</li>
             <li><strong>Nahrávka z pole (bagr/prsty):</strong> Přesný vysoký míč do ideálního útočného prostoru 1–1,5 m od sítě.</li>
           </ul>
         </div>
       </div>
     </div>
 
-    <!-- TAB 4: DOHRÁVKY & HRY SE ZADÁNÍM -->
+    <!-- TAB 5: DOHRÁVKY & HRY SE ZADÁNÍM -->
     <div id="games" class="tab-content">
       <div class="sub-grid">
         <div class="detail-section">
@@ -236,72 +293,72 @@
           <ul>
             <li><strong>Cíl:</strong> Přechod z příjmu do útoku a okamžitá koncentrace na dohrávku.</li>
             <li><strong>Průběh:</strong> Tým A podává → Tým B přihrává a útočí (K1). Okamžitě po skončení rozehry hází trenér snadný míč (freeball) pro Tým B.</li>
-            <li><strong>Bodování:</strong> Bod jen pokud tým vyhraje <strong>obě</strong> rozehry po sobě (učení mentálního tlaku).</li>
+            <li><strong>Bodování:</strong> Bod jen pokud tým vyhraje <strong>obě</strong> rozehry po sobě.</li>
           </ul>
         </div>
         <div class="detail-section">
           <h4>2. "Královna příjmu" (Wash-drill / bonusy)</h4>
           <ul>
-            <li><strong>Zadání:</strong> Za ideální příjem (zóny 2/3, nahrávačka může tvořit rychlou hru) a následný úspěšný útok jsou <strong>+2 body</strong>.</li>
-            <li><strong>Efekt:</strong> Motivuje hráčky k agresivnímu prvnímu kontaktu a rychlému útoku bez zbytečné opatrnosti.</li>
+            <li><strong>Zadání:</strong> Za ideální příjem a následný úspěšný útok jsou <strong>+2 body</strong>.</li>
+            <li><strong>Efekt:</strong> Motivuje hráčky k agresivnímu prvnímu kontaktu a rychlému útoku.</li>
           </ul>
         </div>
         <div class="detail-section">
           <h4>3. Hra se zadáním pro útočnice ("Zakázaný směr")</h4>
           <ul>
-            <li><strong>Zadání:</strong> Tým má povoleno bodovat jen po útoku <strong>do konkrétní zóny</strong> (např. do zóny 1, nebo jen přes střed / blok) anebo bod z ulívky platí za 0 bodů.</li>
-            <li><strong>Efekt:</strong> Nutí smečařky a univerzálky zvednout hlavu, číst postavení soupeře a ovládat zápěstí.</li>
+            <li><strong>Zadání:</strong> Tým boduje jen po útoku <strong>do konkrétní zóny</strong> nebo bod z ulívky platí za 0 bodů.</li>
+            <li><strong>Efekt:</strong> Nutí smečařky a univerzálky zvednout hlavu a číst obranu soupeře.</li>
           </ul>
         </div>
         <div class="detail-section">
           <h4>4. Rychlá výměna (3-ball drill / Přesuny)</h4>
           <ul>
-            <li><strong>Průběh:</strong> Hrají se 3 rychlé míče v řadě bez pauzy: 1. míč (servis), 2. míč (trenér hází těžký úder do obrany), 3. míč (vysoký míč na dohrávku z kůlu).</li>
-            <li><strong>Cíl:</strong> Fyzická kondice v herním provedení, komunikace a přechod z obrany do útoku.</li>
+            <li><strong>Průběh:</strong> 3 rychlé míče v řadě bez pauzy: 1. servis, 2. těžký úder do obrany, 3. vysoký míč na dohrávku.</li>
+            <li><strong>Cíl:</strong> Herní kondice, komunikace a přechod z obrany do útoku.</li>
           </ul>
         </div>
         <div class="detail-section">
           <h4>5. "Chyba ze servisu = soupeřův bod + trest"</h4>
           <ul>
             <li><strong>Průběh:</strong> Hra od stavu 18:18 nebo 20:20.</li>
-            <li><strong>Pravidlo:</strong> Zkažený servis znamená okamžitou rotaci nebo nutnost vyhrát další míč na 100 % ze svého příjmu. Buduje psychickou odolnost v koncovkách setů.</li>
+            <li><strong>Pravidlo:</strong> Zkažený servis znamená okamžitou rotaci nebo nutnost vyhrát další míč na 100 % ze svého příjmu.</li>
           </ul>
         </div>
       </div>
     </div>
 
-    <!-- TAB 5: METODIKA SERVISU -->
+    <!-- TAB 6: METODIKA SERVISU -->
     <div id="serve" class="tab-content">
       <div class="sub-grid">
         <div class="detail-section">
           <h4>🎯 1. Technická čistota (Základ Po)</h4>
           <ul>
-            <li><strong>Konzistence nadhozu:</strong> Nadhoz vždy do stejného bodu nad útočnou rukou, bez zbytečné rotace míče.</li>
-            <li><strong>Pevný kontakt dlaně (plachta/float):</strong> Úder středem dlaně, zastavení zápěstí ihned po kontaktu (žádné "překlopení").</li>
-            <li><strong>Tělo a přenos váhy:</strong> Aktivní dokrok vpřed (zátěž na zadní noze → přenos do přední nohy směrem k cíli).</li>
+            <li><strong>Konzistence nadhozu:</strong> Nadhoz vždy do stejného bodu nad útočnou rukou, bez rotace.</li>
+            <li><strong>Pevný kontakt dlaně (plachta/float):</strong> Úder středem dlaně, zastavení zápěstí ihned po kontaktu.</li>
+            <li><strong>Tělo a přenos váhy:</strong> Aktivní dokrok vpřed směrem k cíli.</li>
           </ul>
         </div>
         <div class="detail-section">
           <h4>📍 2. Cílení do zón (Taktický servis)</h4>
           <ul>
             <li><strong>Zóna 1 &amp; 5 (rohy):</strong> Roztažení přihrávaček od sebe.</li>
-            <li><strong>Krátký servis (za síť / do 3m):</strong> Vytažení smečařky z optimálního rozběhu na útok.</li>
-            <li><strong>"Šev" mezi hráčkami:</strong> Cílení přesně mezi dvě přihrávačky (test komunikace soupeře).</li>
-            <li><strong>Hra "Sniper":</strong> Terč/lavička/kužel na kurtu – série 10 servisů, každá trefa = bod.</li>
+            <li><strong>Krátký servis (za síť / do 3m):</strong> Vytažení smečařky z rozběhu.</li>
+            <li><strong>"Šev" mezi hráčkami:</strong> Test komunikace soupeře.</li>
+            <li><strong>Hra "Sniper":</strong> Terč na kurtu – série 10 servisů na body.</li>
           </ul>
         </div>
         <div class="detail-section">
           <h4>⏱️ 3. Servis pod tlakem (Čt &amp; Pá)</h4>
           <ul>
-            <li><strong>"Jeden jediný servis":</strong> Všichni jsou ve hře, pauza 30 s, jedna hráčka jde na čáru a má jen <strong>1 pokus</strong> pod dohledem celého týmu (simulace konce setu).</li>
-            <li><strong>Série 3 v řadě bez chyby:</strong> Hráčka musí dát 3 kvalitní servisy do určené zóny po sobě; pokud zkazí, začíná od nuly.</li>
-            <li><strong>Servis po únavě:</strong> 3 rychlé přesuny/sprintík u koncové čáry → okamžitý výdech a technicky čistý servis.</li>
+            <li><strong>"Jeden jediný servis":</strong> Pauza 30 s, jedna hráčka jde na čáru a má jen <strong>1 pokus</strong>.</li>
+            <li><strong>Série 3 v řadě bez chyby:</strong> Pokud zkazí, začíná od nuly.</li>
+            <li><strong>Servis po únavě:</strong> 3 rychlé přesuny u čáry → okamžitý výdech a čistý servis.</li>
           </ul>
         </div>
       </div>
     </div>
 
-    <!-- TAB 6: PRO KONDIČNÍHO TRENÉRA -->
+    <!-- TAB 7: PRO KONDIČNÍHO TRENÉRA -->
     <div id="conditioning" class="tab-content">
       <div class="detail-box" style="margin-top:0;">
         <div class="detail-header">
@@ -313,28 +370,27 @@
             <ul>
               <li>Nízký objem, maximální úsilí, dlouhé pauzy mezi sériemi.</li>
               <li>Kontrola dopadů (prevence ACL) – hlídat zborcení kolen dovnitř.</li>
-              <li>Ukončit sérii při viditelném poklesu výšky odrazu.</li>
             </ul>
           </div>
           <div class="detail-section">
             <h4>Úterý – Posilovna (řídí kondiční trenér)</h4>
             <ul>
-              <li>Doporučený fokus: silový základ, unilaterální síla (split squats, výstupy), hamstringy, anti-rotační core.</li>
-              <li><strong>Poznámka:</strong> V pondělí holky jely max. odrazy – v úterý bez další maximální plyometrie do únavy.</li>
+              <li>Silový základ, unilaterální síla, hamstringy, anti-rotační core.</li>
+              <li>V úterý bez další maximální plyometrie do únavy po pondělí.</li>
             </ul>
           </div>
           <div class="detail-section">
             <h4>Čtvrtek – Extenzivní plyometrie &amp; Rychlost (19 hráček)</h4>
             <ul>
-              <li>Pogo skoky, nízké překážky, krátký kontakt se zemí (reaktivita kotníků).</li>
-              <li>2–3 krátké sprinty (5–15 m) s plným zotavením před přesunem na 2 kurty.</li>
+              <li>Pogo skoky, nízké překážky, krátký kontakt se zemí (kotníky).</li>
+              <li>2–3 krátké sprinty (5–15 m) s plným zotavením.</li>
             </ul>
           </div>
           <div class="detail-section">
             <h4>Zdravotní monitoring (15–17 let)</h4>
             <ul>
-              <li>Sledovat kolena (patelární tendinopatie) a bederní páteř po doskocích.</li>
-              <li>Jakékoliv omezení zapsat do sdíleného Tréninkového deníku.</li>
+              <li>Sledovat kolena (patelární tendinopatie) a bedra po doskocích.</li>
+              <li>Jakékoliv omezení zapsat do poznámky tréninku / Deníku.</li>
             </ul>
           </div>
         </div>
@@ -343,14 +399,17 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'sokol_fm_u18_training_logs_v1';
+    const dayLabels = { po: 'Pondělí', ut: 'Úterý', st: 'Středa', ct: 'Čtvrtek', pa: 'Pátek' };
+
     const dayDetails = {
       po: {
         title: "Pondělí – 12 hráček (2N, 3B, 2L, 5Ú)",
         badge: "b-plyo",
         badgeText: "Intenzivní Plyo + Servis/Příjem",
         blocks: [
-          { h: "1. Rozcvičení & Intenzivní Plyometrie", items: ["Mobilizace kyčlí, kotníků a ramen + aktivace core", "Max. úsilí, dlouhé pauzy, stabilizace dopadů (kvalita nad objemem)"] },
-          { h: "2. Trenér 1 (Síť – 2N, 3B, 5Ú)", items: ["Práce nahrávaček na přesnost s blokařkami", "Technika útoku ve vlnách po 2–3 opakováních bez přetížení"] },
+          { h: "1. Rozcvičení & Intenzivní Plyometrie", items: ["Mobilizace kyčlí, kotníků a ramen + aktivace core", "Max. úsilí, dlouhé pauzy, stabilizace dopadů"] },
+          { h: "2. Trenér 1 (Síť – 2N, 3B, 5Ú)", items: ["Práce nahrávaček na přesnost s blokařkami", "Technika útoku ve vlnách po 2–3 opakováních"] },
           { h: "3. Trenér 2 (Servis & Příjem – 2L + rotace Ú)", items: ["Technická čistota servisu (plachta, zóny 1/5/6)", "Přihrávka na terč bez čekání na nahrávačku"] }
         ]
       },
@@ -360,7 +419,7 @@
         badgeText: "Posilovna + HČJ / Technika",
         blocks: [
           { h: "1. Posilovna (řídí kondiční trenér)", items: ["Silový základ, jednostranná síla, core a hamstringy", "Upozornění: bez dalších maximálních skoků po pondělí"] },
-          { h: "2. Trenér 1 (Kurt 1 – 2N, 3B)", items: ["Rychlé nahrávky do zón, prsty, obrana v poli na přesnost", "Šetření kolen po posilovně (minimum maximálních výskoků)"] },
+          { h: "2. Trenér 1 (Kurt 1 – 2N, 3B)", items: ["Rychlé nahrávky do zón, prsty, obrana v poli na přesnost", "Šetření kolen po posilovně"] },
           { h: "3. Trenér 2 (Kurt 2 – 7Ú, 2L)", items: ["Technika ruky (švih, úder ze stoje/lehkého výskoku)", "Taktický servis do zón a švů"] }
         ]
       },
@@ -393,26 +452,164 @@
       }
     };
 
+    let currentDay = 'po';
+    let currentFolder = 'po';
+
+    function getLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { po: [], ut: [], st: [], ct: [], pa: [] };
+      } catch (e) {
+        return { po: [], ut: [], st: [], ct: [], pa: [] };
+      }
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      updateCountsAndBadges();
+    }
+
+    function updateCountsAndBadges() {
+      const logs = getLogs();
+      ['po', 'ut', 'st', 'ct', 'pa'].forEach(day => {
+        const list = logs[day] || [];
+        const cntEl = document.getElementById('count-' + day);
+        if (cntEl) cntEl.textContent = list.length;
+        const badgeEl = document.getElementById('badge-done-' + day);
+        if (badgeEl) {
+          badgeEl.style.display = list.some(item => item.done) ? 'inline-block' : 'none';
+        }
+      });
+    }
+
     function openTab(id, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
+      if (id === 'archive') {
+        renderFolder(currentFolder);
+      }
     }
 
     function showDay(key, cardEl) {
+      currentDay = key;
       document.querySelectorAll('.day-card').forEach(c => c.classList.remove('selected'));
       if (cardEl) cardEl.classList.add('selected');
       const d = dayDetails[key];
       const box = document.getElementById('day-detail');
+      const todayStr = new Date().toISOString().split('T')[0];
+
       let html = `<div class="detail-header"><h3>${d.title}</h3><span class="badge ${d.badge}">${d.badgeText}</span></div><div class="detail-grid">`;
       d.blocks.forEach(b => {
         html += `<div class="detail-section"><h4>${b.h}</h4><ul>${b.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
       });
       html += `</div>`;
+
+      html += `
+        <div class="log-panel">
+          <h4>✅ Odkliknutí &amp; poznámka k tréninku (uloží se do složky „${dayLabels[key]}“)</h4>
+          <div class="form-row">
+            <label><input type="checkbox" id="log-done" checked> Trénink je hotový (fajfka)</label>
+            <label>Datum: <input type="date" id="log-date" value="${todayStr}"></label>
+          </div>
+          <textarea id="log-note" placeholder="Napiš poznámku k tréninku (např. docházka, jak šel servis/přihrávka, co zlepšit, postřehy k hráčkám)..."></textarea>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-success" onclick="saveCurrentDayLog()">💾 Uložit do složky ${dayLabels[key]}</button>
+            <span class="toast" id="save-toast">✓ Uloženo do archivu!</span>
+          </div>
+        </div>
+      `;
       box.innerHTML = html;
     }
 
+    function saveCurrentDayLog() {
+      const done = document.getElementById('log-done').checked;
+      const date = document.getElementById('log-date').value || new Date().toISOString().split('T')[0];
+      const note = document.getElementById('log-note').value.trim();
+
+      const logs = getLogs();
+      if (!logs[currentDay]) logs[currentDay] = [];
+      logs[currentDay].unshift({
+        id: Date.now(),
+        date: date,
+        done: done,
+        note: note || '(Bez další poznámky)'
+      });
+      saveLogs(logs);
+
+      document.getElementById('log-note').value = '';
+      const toast = document.getElementById('save-toast');
+      toast.style.display = 'inline';
+      setTimeout(() => { toast.style.display = 'none'; }, 2500);
+    }
+
+    function openFolder(day, btn) {
+      currentFolder = day;
+      document.querySelectorAll('.folder-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderFolder(day);
+    }
+
+    function renderFolder(day) {
+      const logs = getLogs();
+      const list = logs[day] || [];
+      const container = document.getElementById('archive-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">Ve složce <strong>${dayLabels[day]}</strong> zatím nejsou žádné uložené tréninky. Přidej první v záložce <em>Týdenní plán &amp; Logistika</em>.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div class="archive-item">
+          <div>
+            <div class="archive-meta">
+              <span class="badge ${item.done ? 'b-done' : 'b-opt'}">${item.done ? '✓ Hotovo' : '○ Neodškrtnuto'}</span>
+              <strong>${item.date}</strong>
+              <span>• ${dayLabels[day]}</span>
+            </div>
+            <div class="archive-note">${escapeHtml(item.note)}</div>
+          </div>
+          <button class="btn btn-danger" onclick="deleteLog('${day}', ${item.id})">Smazat</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteLog(day, id) {
+      const logs = getLogs();
+      logs[day] = (logs[day] || []).filter(item => item.id !== id);
+      saveLogs(logs);
+      renderFolder(day);
+    }
+
+    function exportArchive() {
+      const logs = getLogs();
+      let text = "ARCHIV TRÉNINKŮ – TJ Sokol FM U18 Extraliga
+
+";
+      ['po', 'ut', 'st', 'ct', 'pa'].forEach(day => {
+        const list = logs[day] || [];
+        if (list.length > 0) {
+          text += `=== ${dayLabels[day].toUpperCase()} ===
+`;
+          list.forEach(item => {
+            text += `- ${item.date} [${item.done ? 'HOTOVO' : 'NEHOTOVO'}]: ${item.note}
+`;
+          });
+          text += `
+`;
+        }
+      });
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Archiv byl zkopírován do schránky! Můžeš ho vložit do Tréninkového deníku nebo sem do chatu.");
+      }).catch(() => {
+        alert("Nepodařilo se zkopírovat automaticky.");
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    updateCountsAndBadges();
     showDay('po', document.getElementById('card-po'));
   </script>
 </body>
