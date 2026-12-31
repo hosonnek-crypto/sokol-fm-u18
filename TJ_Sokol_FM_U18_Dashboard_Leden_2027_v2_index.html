@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TJ Sokol FM U18 Extraliga – Expertní Dashboard (Leden 2027)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --plyo: #f59e0b;
+      --gym: #ef4444;
+      --sp: #10b981;
+      --game: #a855f7;
+      --role: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 20px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    h1 { font-size: 1.65rem; font-weight: 800; color: #fff; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; font-size: 0.88rem; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+    .btn:hover { background: var(--card-hover); border-color: var(--accent); }
+    .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+    .tab-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s; }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .roster-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; background: rgba(15, 23, 42, 0.6); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.85rem; }
+    .roster-pill { background: var(--card); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); color: #e2e8f0; }
+    .roster-pill strong { color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; }
+    .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; gap: 10px; }
+    .day-card:hover, .day-card.selected { border-color: var(--accent); background: var(--card-hover); transform: translateY(-2px); }
+    .day-title { font-size: 1.1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .headcount { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .badge { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.03em; display: inline-block; width: fit-content; }
+    .b-plyo { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .b-gym { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .b-sp { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .b-game { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    .b-opt { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .b-role { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+    .card-desc { font-size: 0.85rem; color: var(--muted); }
+    .detail-box { margin-top: 22px; background: var(--card); border: 1px solid var(--accent); border-radius: 14px; padding: 22px; }
+    .detail-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .detail-section { background: rgba(15, 23, 42, 0.55); padding: 16px; border-radius: 10px; border: 1px solid var(--border); }
+    .detail-section h4 { color: var(--accent); margin-bottom: 10px; font-size: 0.96rem; display: flex; align-items: center; gap: 6px; }
+    .detail-section ul { padding-left: 18px; font-size: 0.87rem; color: #e2e8f0; }
+    .detail-section li { margin-bottom: 6px; }
+    .info-banner { background: rgba(56, 189, 248, 0.1); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 20px; font-size: 0.9rem; color: #e0f2fe; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 20px; }
+    th, td { padding: 13px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.87rem; vertical-align: top; }
+    th { background: #0b1120; color: var(--accent); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .header-actions, .tabs { display: none !important; }
+      .tab-content { display: block !important; margin-bottom: 24px; page-break-inside: avoid; }
+      .day-card, .detail-box, table, .detail-section, .roster-bar { background: #fff; color: #000; border: 1px solid #ccc; }
+      .card-desc, .subtitle, .detail-section li, .headcount { color: #333; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>TJ Sokol FM U18 Extraliga – Expertní Dashboard</h1>
+        <div class="subtitle">Leden 2027 (bez zápasů) • Organizace podle reálných počtů hráček &amp; metodika na 2 kurty / Centr</div>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-primary" href="https://docs.google.com/document/d/1U7myGfUJnR0lu5Fy8hHZ-CRA3w67oGoltfhy8Q-j7oc/edit" target="_blank">📝 Tréninkový deník</a>
+        <a class="btn" href="https://drive.google.com/drive/folders/1JIXvxrF_uy0u9w4P2Kh7sLNa2hwEWXrc" target="_blank">📁 Sdílená složka</a>
+        <button class="btn" onclick="window.print()">🖨️ Tisk / PDF</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('plan', this)">📅 Týdenní plán &amp; Logistika</button>
+      <button class="tab-btn" onclick="openTab('coaches', this)">👥 Role trenérů (2 kurty)</button>
+      <button class="tab-btn" onclick="openTab('positions', this)">🎯 Trénink podle postů</button>
+      <button class="tab-btn" onclick="openTab('games', this)">🏐 Dohrávky &amp; Hry se zadáním</button>
+      <button class="tab-btn" onclick="openTab('serve', this)">🚀 Metodika servisu</button>
+      <button class="tab-btn" onclick="openTab('conditioning', this)">🏋️ Pro kondičního trenéra</button>
+    </div>
+
+    <!-- TAB 1: TÝDENNÍ PLÁN -->
+    <div id="plan" class="tab-content active">
+      <div class="roster-bar">
+        <span><strong>Po / Pá:</strong> <span class="roster-pill"><strong>12</strong> hráček (2N, 3B, 2L, 5Ú)</span></span>
+        <span><strong>Úterý:</strong> <span class="roster-pill"><strong>14</strong> hráček (2N, 3B, 2L, 7Ú)</span></span>
+        <span><strong>Čtvrtek (+juniorky):</strong> <span class="roster-pill"><strong>19</strong> hráček (3N, 4B, 3L, 9Ú)</span></span>
+        <span style="color:var(--muted); margin-left:auto;">* Útočnice (Ú) = Smečařky + Univerzálky dohromady</span>
+      </div>
+
+      <div class="grid" id="days-grid">
+        <div class="day-card selected" id="card-po" onclick="showDay('po', this)">
+          <div class="day-title">Pondělí <span class="headcount">12 hráček</span></div>
+          <span class="badge b-plyo">Intenzivní Plyo</span>
+          <div class="card-desc">Ideální počet pro 2×6 nebo stanoviště po 4. Max. kvalita odrazu + technika servis/přihrávka.</div>
+        </div>
+        <div class="day-card" id="card-ut" onclick="showDay('ut', this)">
+          <div class="day-title">Úterý <span class="headcount">14 hráček</span></div>
+          <span class="badge b-gym">Posilovna</span>
+          <div class="card-desc">Silový základ s kondičním. Na kurtu +1S, +1U → 7 útočnic. Nízký objem skoků, vysoká kvalita HČJ.</div>
+        </div>
+        <div class="day-card" id="card-st" onclick="showDay('st', this)">
+          <div class="day-title">Středa <span class="headcount">Dobrovolný</span></div>
+          <span class="badge b-opt">Regenerace</span>
+          <div class="card-desc">Individuální technika podle postů (nahrávačky, libera, servis) + mobilita a uvolnění.</div>
+        </div>
+        <div class="day-card" id="card-ct" onclick="showDay('ct', this)">
+          <div class="day-title">Čtvrtek <span class="headcount">19 hráček</span></div>
+          <span class="badge b-plyo">Extenzivní Plyo</span>
+          <div class="card-desc">Největší počet (+5 juniorek). Nutné využít <strong>2 kurty</strong> paralelně! Rychlost, blok/smeč a 6v6 se zadáním.</div>
+        </div>
+        <div class="day-card" id="card-pa" onclick="showDay('pa', this)">
+          <div class="day-title">Pátek <span class="headcount">12 hráček</span></div>
+          <span class="badge b-game">Herní přenos</span>
+          <div class="card-desc">Základní kádr 12 hráček. Perfektní na <strong>Centr 6v6</strong> – ostrý zápasový přenos (K1/K2, tlak).</div>
+        </div>
+      </div>
+
+      <div id="day-detail" class="detail-box"></div>
+    </div>
+
+    <!-- TAB 2: ROLE TRENÉRŮ -->
+    <div id="coaches" class="tab-content">
+      <div class="info-banner">
+        <strong>Klíčové pravidlo pro 2 trenéry:</strong> Trenér nemůže zároveň kvalitně opravovat techniku servisu a sledovat přesnost nahrávačky. Řešením je <strong>rozdělení podle zóny / sítě</strong>: jeden trenér řídí "přesnou a rychlou práci u sítě", druhý řídí "akci ze zadní čáry / servis-přihrávku". U 19 hráček ve čtvrtek se zásadně hraje na 2 kurty.
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Den (počet)</th>
+            <th>Trenér 1 (Kurt 1 – "Hlavní/Síť")</th>
+            <th>Trenér 2 (Kurt 2 – "Servis/Příjem/Pole")</th>
+            <th>Jak vyřešit kombinaci rolí</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Pondělí</strong><br><span class="headcount">12 (2N, 3B, 2L, 5Ú)</span></td>
+            <td><strong>U sítě (Blok + Útok + Nahrávka):</strong><br>2N + 3B + 5Ú (rotace po vlnách) – první část bez max. výskoku, po plyo fokus na přesnost a timing.</td>
+            <td><strong>Servis &amp; Přihrávka:</strong><br>2L + střídající se útočnice/blokařky (přihrávka na terč u sítě – simulace nahrávačky bez její účasti).</td>
+            <td>Ve druhém bloku se obě skupiny prohodí. Každý trenér sleduje maximálně 6–7 hráček najednou.</td>
+          </tr>
+          <tr>
+            <td><strong>Úterý</strong><br><span class="headcount">14 (2N, 3B, 2L, 7Ú)</span></td>
+            <td><strong>Práce nahrávaček a pole:</strong><br>2N + 3B (rychlé nahrávky do zón, prsty, obrana v poli na 1 nohu/přesnost).</td>
+            <td><strong>Útočnice – technika ruky &amp; servis:</strong><br>7Ú + 2L (odhoz, nadhoz, rychlý švih, servis do zón bez únavných skoků po posilovně).</td>
+            <td>Po posilovně šetříme kolena, takže T2 vede "suchou" ruku a servis, T1 ladí nahrávku s blokařkami.</td>
+          </tr>
+          <tr>
+            <td><strong>Čtvrtek</strong><br><span class="headcount">19 (+5 juniorek)</span></td>
+            <td><strong>Kurt 1 – Herní A/B (rychlé tempo):</strong><br>10 hráček (2N, 2B, 2L, 4Ú) → dynamický útok, blok, K1/K2 pod tlakem.</td>
+            <td><strong>Kurt 2 – Herní B/C (technika &amp; tlak):</strong><br>9 hráček (1N, 2B, 1L, 5Ú) → servis pod tlakem, příjem ve dvojicích, dohrávky.</td>
+            <td>S 19 hráčkami na 1 kurtu je dlouhé čekání. Paralelní 2 kurty udrží intenzitu a všechny juniorky v tempu.</td>
+          </tr>
+          <tr>
+            <td><strong>Pátek</strong><br><span class="headcount">12 (základní kádr)</span></td>
+            <td colspan="2"><strong>Centr – oba trenéři v zápase 6v6:</strong><br><strong>Trenér 1:</strong> hlavním soudcem / vede tempo, skóre a řídí herní zadání (bonusové body).<br><strong>Trenér 2:</strong> sbírá statistiku příjmu/servisu (nebo nahazuje "druhý míč" – freeball/komplex II).</td>
+            <td>12 hráček = přesně dva týmy 6v6. Ideální pro simulaci extraligového utkání bez prostojů.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 3: TRÉNINK PODLE POSTŮ -->
+    <div id="positions" class="tab-content">
+      <div class="sub-grid">
+        <div class="detail-section">
+          <h4>🎯 Nahrávačky (2–3 hráčky)</h4>
+          <ul>
+            <li><strong>Rytmus a nohy:</strong> Náběh pod míč z různých výchozích bodů (po příjmu, po obraně v poli), zastavení a kolmá osa těla.</li>
+            <li><strong>Rychlost a výška:</strong> Sjednocení tempa na kůly (1. sled s blokařkou vs. kůl pro smečařky/univerzálky).</li>
+            <li><strong>Klamání bloku:</strong> Neutralizace těla před nahrávkou (nez prozrazovat směr rameny ani pohledem).</li>
+            <li><strong>Nahrávka z těžšího příjmu:</strong> Odbití prsty vs. bagr za 3metrovou čáru, skákací nahrávka a řešení "těsných" míčů u sítě (ulívka, jednonožka).</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>🛡️ Blokařky (3–4 hráčky)</h4>
+          <ul>
+            <li><strong>Práce nohou u sítě:</strong> Křížný krok vs. sunutý krok (podle vzdálenosti), explozivní odraz a "zavírání" prostoru.</li>
+            <li><strong>Čtení hry (oči):</strong> Sekvence míč – nahrávačka – útočnice (reagovat na rameno smečařky, ne na první pohyb).</li>
+            <li><strong>Přesah a ruce:</strong> Pevné zápěstí, palce nahoru, aktivní proniknutí přes síť bez dotyku.</li>
+            <li><strong>Přechod blok → útok:</strong> Rychlé odskočení od sítě do útočného rozběhu (první sled / krátká / jednička).</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>⚡ Smečařky (3–6 hráček)</h4>
+          <ul>
+            <li><strong>Rozběh a načasování:</strong> Poslední dva kroky agresivně a dynamicky (dlouhý-krátký), ruka vysoko nahoře.</li>
+            <li><strong>Variabilita úderu:</strong> Útok po lajně, do diagonály, chytrá ulívka za blok i vědomé vytloukání bloku (block-out).</li>
+            <li><strong>Přechod příjem → útok:</strong> Po dobrém i horším příjmu nezůstat stát, okamžitý úkrok do rozběhu.</li>
+            <li><strong>Obrana a vykrývání:</strong> Aktivní krytí vlastní smečařky/blokařky při útoku.</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>🔥 Univerzálky (2–3 hráčky)</h4>
+          <ul>
+            <li><strong>Útok ze zóny 2 a 1 (pipe/zadní):</strong> Čtení bloku z opačné strany sítě, odskok z bloku do rozběhu na útok.</li>
+            <li><strong>Řešení "těžkých" vysokých míčů:</strong> Schopnost uložit míč po nepřesné nahrávce (hra do bloku / vysoká diagonála) bez zbytečné chyby.</li>
+            <li><strong>Obrana v poli a nouzová nahrávka:</strong> Když nahrávačka brání první míč, univerzálka okamžitě nahrává (bagrem nebo prsty) do kůlu.</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>🧤 Libera (2–3 hráčky)</h4>
+          <ul>
+            <li><strong>Platforma a úhel paží:</strong> Minimální pohyb pažemi, práce nohama do přesného postavení před kontaktem.</li>
+            <li><strong>Komunikace ve švech:</strong> Přebírání odpovědnosti za prostor mezi smečařkami ("Já!" / "Tvoje!").</li>
+            <li><strong>Obrana v poli &amp; čtení útoku:</strong> Přesun na základě postavení vlastního bloku, reakční pády (rybička, překulení).</li>
+            <li><strong>Nahrávka z pole (bagr/prsty):</strong> Přesný vysoký míč do ideálního útočného prostoru 1–1,5 m od sítě.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DOHRÁVKY & HRY SE ZADÁNÍM -->
+    <div id="games" class="tab-content">
+      <div class="sub-grid">
+        <div class="detail-section">
+          <h4>1. Dohrávka přes 2. míč (K1 + Freeball)</h4>
+          <ul>
+            <li><strong>Cíl:</strong> Přechod z příjmu do útoku a okamžitá koncentrace na dohrávku.</li>
+            <li><strong>Průběh:</strong> Tým A podává → Tým B přihrává a útočí (K1). Okamžitě po skončení rozehry hází trenér snadný míč (freeball) pro Tým B.</li>
+            <li><strong>Bodování:</strong> Bod jen pokud tým vyhraje <strong>obě</strong> rozehry po sobě (učení mentálního tlaku).</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>2. "Královna příjmu" (Wash-drill / bonusy)</h4>
+          <ul>
+            <li><strong>Zadání:</strong> Za ideální příjem (zóny 2/3, nahrávačka může tvořit rychlou hru) a následný úspěšný útok jsou <strong>+2 body</strong>.</li>
+            <li><strong>Efekt:</strong> Motivuje hráčky k agresivnímu prvnímu kontaktu a rychlému útoku bez zbytečné opatrnosti.</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>3. Hra se zadáním pro útočnice ("Zakázaný směr")</h4>
+          <ul>
+            <li><strong>Zadání:</strong> Tým má povoleno bodovat jen po útoku <strong>do konkrétní zóny</strong> (např. do zóny 1, nebo jen přes střed / blok) anebo bod z ulívky platí za 0 bodů.</li>
+            <li><strong>Efekt:</strong> Nutí smečařky a univerzálky zvednout hlavu, číst postavení soupeře a ovládat zápěstí.</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>4. Rychlá výměna (3-ball drill / Přesuny)</h4>
+          <ul>
+            <li><strong>Průběh:</strong> Hrají se 3 rychlé míče v řadě bez pauzy: 1. míč (servis), 2. míč (trenér hází těžký úder do obrany), 3. míč (vysoký míč na dohrávku z kůlu).</li>
+            <li><strong>Cíl:</strong> Fyzická kondice v herním provedení, komunikace a přechod z obrany do útoku.</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>5. "Chyba ze servisu = soupeřův bod + trest"</h4>
+          <ul>
+            <li><strong>Průběh:</strong> Hra od stavu 18:18 nebo 20:20.</li>
+            <li><strong>Pravidlo:</strong> Zkažený servis znamená okamžitou rotaci nebo nutnost vyhrát další míč na 100 % ze svého příjmu. Buduje psychickou odolnost v koncovkách setů.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: METODIKA SERVISU -->
+    <div id="serve" class="tab-content">
+      <div class="sub-grid">
+        <div class="detail-section">
+          <h4>🎯 1. Technická čistota (Základ Po)</h4>
+          <ul>
+            <li><strong>Konzistence nadhozu:</strong> Nadhoz vždy do stejného bodu nad útočnou rukou, bez zbytečné rotace míče.</li>
+            <li><strong>Pevný kontakt dlaně (plachta/float):</strong> Úder středem dlaně, zastavení zápěstí ihned po kontaktu (žádné "překlopení").</li>
+            <li><strong>Tělo a přenos váhy:</strong> Aktivní dokrok vpřed (zátěž na zadní noze → přenos do přední nohy směrem k cíli).</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>📍 2. Cílení do zón (Taktický servis)</h4>
+          <ul>
+            <li><strong>Zóna 1 &amp; 5 (rohy):</strong> Roztažení přihrávaček od sebe.</li>
+            <li><strong>Krátký servis (za síť / do 3m):</strong> Vytažení smečařky z optimálního rozběhu na útok.</li>
+            <li><strong>"Šev" mezi hráčkami:</strong> Cílení přesně mezi dvě přihrávačky (test komunikace soupeře).</li>
+            <li><strong>Hra "Sniper":</strong> Terč/lavička/kužel na kurtu – série 10 servisů, každá trefa = bod.</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h4>⏱️ 3. Servis pod tlakem (Čt &amp; Pá)</h4>
+          <ul>
+            <li><strong>"Jeden jediný servis":</strong> Všichni jsou ve hře, pauza 30 s, jedna hráčka jde na čáru a má jen <strong>1 pokus</strong> pod dohledem celého týmu (simulace konce setu).</li>
+            <li><strong>Série 3 v řadě bez chyby:</strong> Hráčka musí dát 3 kvalitní servisy do určené zóny po sobě; pokud zkazí, začíná od nuly.</li>
+            <li><strong>Servis po únavě:</strong> 3 rychlé přesuny/sprintík u koncové čáry → okamžitý výdech a technicky čistý servis.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: PRO KONDIČNÍHO TRENÉRA -->
+    <div id="conditioning" class="tab-content">
+      <div class="detail-box" style="margin-top:0;">
+        <div class="detail-header">
+          <h3>Koordinace s kondičním trenérem (Leden 2027 – bez zápasů)</h3>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-section">
+            <h4>Pondělí – Intenzivní plyometrie (12 hráček)</h4>
+            <ul>
+              <li>Nízký objem, maximální úsilí, dlouhé pauzy mezi sériemi.</li>
+              <li>Kontrola dopadů (prevence ACL) – hlídat zborcení kolen dovnitř.</li>
+              <li>Ukončit sérii při viditelném poklesu výšky odrazu.</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <h4>Úterý – Posilovna (řídí kondiční trenér)</h4>
+            <ul>
+              <li>Doporučený fokus: silový základ, unilaterální síla (split squats, výstupy), hamstringy, anti-rotační core.</li>
+              <li><strong>Poznámka:</strong> V pondělí holky jely max. odrazy – v úterý bez další maximální plyometrie do únavy.</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <h4>Čtvrtek – Extenzivní plyometrie &amp; Rychlost (19 hráček)</h4>
+            <ul>
+              <li>Pogo skoky, nízké překážky, krátký kontakt se zemí (reaktivita kotníků).</li>
+              <li>2–3 krátké sprinty (5–15 m) s plným zotavením před přesunem na 2 kurty.</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <h4>Zdravotní monitoring (15–17 let)</h4>
+            <ul>
+              <li>Sledovat kolena (patelární tendinopatie) a bederní páteř po doskocích.</li>
+              <li>Jakékoliv omezení zapsat do sdíleného Tréninkového deníku.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dayDetails = {
+      po: {
+        title: "Pondělí – 12 hráček (2N, 3B, 2L, 5Ú)",
+        badge: "b-plyo",
+        badgeText: "Intenzivní Plyo + Servis/Příjem",
+        blocks: [
+          { h: "1. Rozcvičení & Intenzivní Plyometrie", items: ["Mobilizace kyčlí, kotníků a ramen + aktivace core", "Max. úsilí, dlouhé pauzy, stabilizace dopadů (kvalita nad objemem)"] },
+          { h: "2. Trenér 1 (Síť – 2N, 3B, 5Ú)", items: ["Práce nahrávaček na přesnost s blokařkami", "Technika útoku ve vlnách po 2–3 opakováních bez přetížení"] },
+          { h: "3. Trenér 2 (Servis & Příjem – 2L + rotace Ú)", items: ["Technická čistota servisu (plachta, zóny 1/5/6)", "Přihrávka na terč bez čekání na nahrávačku"] }
+        ]
+      },
+      ut: {
+        title: "Úterý – 14 hráček (2N, 3B, 2L, 7Ú)",
+        badge: "b-gym",
+        badgeText: "Posilovna + HČJ / Technika",
+        blocks: [
+          { h: "1. Posilovna (řídí kondiční trenér)", items: ["Silový základ, jednostranná síla, core a hamstringy", "Upozornění: bez dalších maximálních skoků po pondělí"] },
+          { h: "2. Trenér 1 (Kurt 1 – 2N, 3B)", items: ["Rychlé nahrávky do zón, prsty, obrana v poli na přesnost", "Šetření kolen po posilovně (minimum maximálních výskoků)"] },
+          { h: "3. Trenér 2 (Kurt 2 – 7Ú, 2L)", items: ["Technika ruky (švih, úder ze stoje/lehkého výskoku)", "Taktický servis do zón a švů"] }
+        ]
+      },
+      st: {
+        title: "Středa – Dobrovolný trénink & Regenerace",
+        badge: "b-opt",
+        badgeText: "Individuál / Mobilita",
+        blocks: [
+          { h: "Individuální náplň dle potřeb", items: ["Nahrávačky: rytmus, klamání bloku, nahrávka z pole", "Libera: platforma, čtení útoku, nahrávka bagrem", "Útočnice: detail rozběhu a servis", "Závěr: hlubší mobilita (kyčle, hrudník, ramena)"] }
+        ]
+      },
+      ct: {
+        title: "Čtvrtek – 19 hráček (+5 juniorek: 3N, 4B, 3L, 9Ú)",
+        badge: "b-plyo",
+        badgeText: "Extenzivní Plyo + 2 kurty paralelně",
+        blocks: [
+          { h: "1. Extenzivní Plyometrie & Sprinty (společně)", items: ["Pogo skoky, nízké překážky, reaktivní kotníky", "2–3 krátké sprinty (5–15 m) s plnou pauzou"] },
+          { h: "2. Kurt 1 – Trenér 1 (10 hráček: 2N, 2B, 2L, 4Ú)", items: ["Vysoké tempo: smeč, blok, rychlé přesuny u sítě", "Herní bloky se zadáním (K1/K2 pod tlakem)"] },
+          { h: "3. Kurt 2 – Trenér 2 (9 hráček: 1N, 2B, 1L, 5Ú)", items: ["Servis pod tlakem (série 3 v řadě bez chyby)", "Dohrávky přes 2. míč a příjem ve dvojicích"] }
+        ]
+      },
+      pa: {
+        title: "Pátek – 12 hráček (základní kádr: 2N, 3B, 2L, 5Ú)",
+        badge: "b-game",
+        badgeText: "Centr 6v6 – Herní přenos",
+        blocks: [
+          { h: "1. Bez samostatné kondice", items: ["Dynamické rozcvičení s míči a aktivace na rychlost reakce"] },
+          { h: "2. Centr 6v6 (oba trenéři společně)", items: ["Trenér 1: řídí skóre, tempo a herní zadání (Wash-drill / bonusy za příjem)", "Trenér 2: sbírá statistiku servisu/příjmu a nahazuje 2. míč (freeball)"] }
+        ]
+      }
+    };
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function showDay(key, cardEl) {
+      document.querySelectorAll('.day-card').forEach(c => c.classList.remove('selected'));
+      if (cardEl) cardEl.classList.add('selected');
+      const d = dayDetails[key];
+      const box = document.getElementById('day-detail');
+      let html = `<div class="detail-header"><h3>${d.title}</h3><span class="badge ${d.badge}">${d.badgeText}</span></div><div class="detail-grid">`;
+      d.blocks.forEach(b => {
+        html += `<div class="detail-section"><h4>${b.h}</h4><ul>${b.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+      });
+      html += `</div>`;
+      box.innerHTML = html;
+    }
+
+    showDay('po', document.getElementById('card-po'));
+  </script>
+</body>
+</html>
