@@ -69,7 +69,6 @@
     th { background: #0b1120; color: var(--accent); font-weight: 600; }
     tr:last-child td { border-bottom: none; }
     .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    /* Log / Notes box */
     .log-panel { margin-top: 20px; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
     .log-panel h4 { color: #86efac; margin-bottom: 12px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
     .form-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; }
@@ -78,7 +77,6 @@
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
     textarea { width: 100%; min-height: 90px; resize: vertical; margin-bottom: 12px; }
     .toast { display: none; margin-left: 12px; color: #86efac; font-size: 0.88rem; font-weight: 600; }
-    /* Archive folders */
     .folder-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
     .folder-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; }
     .folder-btn.active { background: var(--success); color: #0f172a; border-color: var(--success); }
@@ -120,7 +118,6 @@
       <button class="tab-btn" onclick="openTab('conditioning', this)">🏋️ Pro kondičního trenéra</button>
     </div>
 
-    <!-- TAB 1: TÝDENNÍ PLÁN -->
     <div id="plan" class="tab-content active">
       <div class="roster-bar">
         <span><strong>Po / Pá:</strong> <span class="roster-pill"><strong>12</strong> hráček (2N, 3B, 2L, 5Ú)</span></span>
@@ -175,7 +172,6 @@
       <div id="day-detail" class="detail-box"></div>
     </div>
 
-    <!-- TAB 2: ARCHIV TRÉNINKŮ (SLOŽKY) -->
     <div id="archive" class="tab-content">
       <div class="info-banner">
         <strong>Složky uložených tréninků:</strong> Všechna odkliknutí a poznámky se ukládají do paměti tohoto prohlížeče a automaticky se třídí do složek podle dne (<strong>Pondělí, Úterý, Čtvrtek, Pátek</strong> + volitelně Středa).
@@ -193,7 +189,6 @@
       <div id="archive-list" class="archive-list"></div>
     </div>
 
-    <!-- TAB 3: ROLE TRENÉRŮ -->
     <div id="coaches" class="tab-content">
       <div class="info-banner">
         <strong>Klíčové pravidlo pro 2 trenéry:</strong> Trenér nemůže zároveň kvalitně opravovat techniku servisu a sledovat přesnost nahrávačky. Řešením je <strong>rozdělení podle zóny / sítě</strong>: jeden trenér řídí "přesnou a rychlou práci u sítě", druhý řídí "akci ze zadní čáry / servis-přihrávku". U 19 hráček ve čtvrtek se zásadně hraje na 2 kurty.
@@ -235,7 +230,6 @@
       </table>
     </div>
 
-    <!-- TAB 4: TRÉNINK PODLE POSTŮ -->
     <div id="positions" class="tab-content">
       <div class="sub-grid">
         <div class="detail-section">
@@ -285,7 +279,6 @@
       </div>
     </div>
 
-    <!-- TAB 5: DOHRÁVKY & HRY SE ZADÁNÍM -->
     <div id="games" class="tab-content">
       <div class="sub-grid">
         <div class="detail-section">
@@ -327,7 +320,6 @@
       </div>
     </div>
 
-    <!-- TAB 6: METODIKA SERVISU -->
     <div id="serve" class="tab-content">
       <div class="sub-grid">
         <div class="detail-section">
@@ -358,7 +350,6 @@
       </div>
     </div>
 
-    <!-- TAB 7: PRO KONDIČNÍHO TRENÉRA -->
     <div id="conditioning" class="tab-content">
       <div class="detail-box" style="margin-top:0;">
         <div class="detail-header">
@@ -499,26 +490,24 @@
       const box = document.getElementById('day-detail');
       const todayStr = new Date().toISOString().split('T')[0];
 
-      let html = `<div class="detail-header"><h3>${d.title}</h3><span class="badge ${d.badge}">${d.badgeText}</span></div><div class="detail-grid">`;
+      let html = '<div class="detail-header"><h3>' + d.title + '</h3><span class="badge ' + d.badge + '">' + d.badgeText + '</span></div><div class="detail-grid">';
       d.blocks.forEach(b => {
-        html += `<div class="detail-section"><h4>${b.h}</h4><ul>${b.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+        html += '<div class="detail-section"><h4>' + b.h + '</h4><ul>' + b.items.map(i => '<li>' + i + '</li>').join('') + '</ul></div>';
       });
-      html += `</div>`;
+      html += '</div>';
 
-      html += `
-        <div class="log-panel">
-          <h4>✅ Odkliknutí &amp; poznámka k tréninku (uloží se do složky „${dayLabels[key]}“)</h4>
-          <div class="form-row">
-            <label><input type="checkbox" id="log-done" checked> Trénink je hotový (fajfka)</label>
-            <label>Datum: <input type="date" id="log-date" value="${todayStr}"></label>
-          </div>
-          <textarea id="log-note" placeholder="Napiš poznámku k tréninku (např. docházka, jak šel servis/přihrávka, co zlepšit, postřehy k hráčkám)..."></textarea>
-          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
-            <button class="btn btn-success" onclick="saveCurrentDayLog()">💾 Uložit do složky ${dayLabels[key]}</button>
-            <span class="toast" id="save-toast">✓ Uloženo do archivu!</span>
-          </div>
-        </div>
-      `;
+      html += '<div class="log-panel">' +
+        '<h4>✅ Odkliknutí &amp; poznámka k tréninku (uloží se do složky „' + dayLabels[key] + '“)</h4>' +
+        '<div class="form-row">' +
+          '<label><input type="checkbox" id="log-done" checked> Trénink je hotový (fajfka)</label>' +
+          '<label>Datum: <input type="date" id="log-date" value="' + todayStr + '"></label>' +
+        '</div>' +
+        '<textarea id="log-note" placeholder="Napiš poznámku k tréninku (např. docházka, jak šel servis/přihrávka, co zlepšit, postřehy k hráčkám)..."></textarea>' +
+        '<div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">' +
+          '<button class="btn btn-success" onclick="saveCurrentDayLog()">💾 Uložit do složky ' + dayLabels[key] + '</button>' +
+          '<span class="toast" id="save-toast">✓ Uloženo do archivu!</span>' +
+        '</div>' +
+      '</div>';
       box.innerHTML = html;
     }
 
@@ -555,22 +544,22 @@
       const list = logs[day] || [];
       const container = document.getElementById('archive-list');
       if (list.length === 0) {
-        container.innerHTML = `<div class="empty-state">Ve složce <strong>${dayLabels[day]}</strong> zatím nejsou žádné uložené tréninky. Přidej první v záložce <em>Týdenní plán &amp; Logistika</em>.</div>`;
+        container.innerHTML = '<div class="empty-state">Ve složce <strong>' + dayLabels[day] + '</strong> zatím nejsou žádné uložené tréninky. Přidej první v záložce <em>Týdenní plán &amp; Logistika</em>.</div>';
         return;
       }
-      container.innerHTML = list.map(item => `
-        <div class="archive-item">
-          <div>
-            <div class="archive-meta">
-              <span class="badge ${item.done ? 'b-done' : 'b-opt'}">${item.done ? '✓ Hotovo' : '○ Neodškrtnuto'}</span>
-              <strong>${item.date}</strong>
-              <span>• ${dayLabels[day]}</span>
-            </div>
-            <div class="archive-note">${escapeHtml(item.note)}</div>
-          </div>
-          <button class="btn btn-danger" onclick="deleteLog('${day}', ${item.id})">Smazat</button>
-        </div>
-      `).join('');
+      container.innerHTML = list.map(item =>
+        '<div class="archive-item">' +
+          '<div>' +
+            '<div class="archive-meta">' +
+              '<span class="badge ' + (item.done ? 'b-done' : 'b-opt') + '">' + (item.done ? '✓ Hotovo' : '○ Neodškrtnuto') + '</span>' +
+              '<strong>' + item.date + '</strong>' +
+              '<span>• ' + dayLabels[day] + '</span>' +
+            '</div>' +
+            '<div class="archive-note">' + escapeHtml(item.note) + '</div>' +
+          '</div>' +
+          '<button class="btn btn-danger" onclick="deleteLog('' + day + '', ' + item.id + ')">Smazat</button>' +
+        '</div>'
+      ).join('');
     }
 
     function deleteLog(day, id) {
@@ -582,31 +571,27 @@
 
     function exportArchive() {
       const logs = getLogs();
-      let text = "ARCHIV TRÉNINKŮ – TJ Sokol FM U18 Extraliga
-
-";
+      const lines = ['ARCHIV TRÉNINKŮ – TJ Sokol FM U18 Extraliga', ''];
       ['po', 'ut', 'st', 'ct', 'pa'].forEach(day => {
         const list = logs[day] || [];
         if (list.length > 0) {
-          text += `=== ${dayLabels[day].toUpperCase()} ===
-`;
+          lines.push('=== ' + dayLabels[day].toUpperCase() + ' ===');
           list.forEach(item => {
-            text += `- ${item.date} [${item.done ? 'HOTOVO' : 'NEHOTOVO'}]: ${item.note}
-`;
+            lines.push('- ' + item.date + ' [' + (item.done ? 'HOTOVO' : 'NEHOTOVO') + ']: ' + item.note);
           });
-          text += `
-`;
+          lines.push('');
         }
       });
+      const text = lines.join(String.fromCharCode(10));
       navigator.clipboard.writeText(text).then(() => {
-        alert("Archiv byl zkopírován do schránky! Můžeš ho vložit do Tréninkového deníku nebo sem do chatu.");
+        alert('Archiv byl zkopírován do schránky! Můžeš ho vložit do Tréninkového deníku nebo sem do chatu.');
       }).catch(() => {
-        alert("Nepodařilo se zkopírovat automaticky.");
+        alert('Nepodařilo se zkopírovat automaticky.');
       });
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     updateCountsAndBadges();
