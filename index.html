@@ -543,23 +543,30 @@
       const logs = getLogs();
       const list = logs[day] || [];
       const container = document.getElementById('archive-list');
+      container.innerHTML = '';
       if (list.length === 0) {
         container.innerHTML = '<div class="empty-state">Ve složce <strong>' + dayLabels[day] + '</strong> zatím nejsou žádné uložené tréninky. Přidej první v záložce <em>Týdenní plán &amp; Logistika</em>.</div>';
         return;
       }
-      container.innerHTML = list.map(item =>
-        '<div class="archive-item">' +
-          '<div>' +
-            '<div class="archive-meta">' +
-              '<span class="badge ' + (item.done ? 'b-done' : 'b-opt') + '">' + (item.done ? '✓ Hotovo' : '○ Neodškrtnuto') + '</span>' +
-              '<strong>' + item.date + '</strong>' +
-              '<span>• ' + dayLabels[day] + '</span>' +
-            '</div>' +
-            '<div class="archive-note">' + escapeHtml(item.note) + '</div>' +
+      list.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'archive-item';
+        const left = document.createElement('div');
+        left.innerHTML =
+          '<div class="archive-meta">' +
+            '<span class="badge ' + (item.done ? 'b-done' : 'b-opt') + '">' + (item.done ? '✓ Hotovo' : '○ Neodškrtnuto') + '</span>' +
+            '<strong>' + item.date + '</strong>' +
+            '<span>• ' + dayLabels[day] + '</span>' +
           '</div>' +
-          '<button class="btn btn-danger" onclick="deleteLog('' + day + '', ' + item.id + ')">Smazat</button>' +
-        '</div>'
-      ).join('');
+          '<div class="archive-note">' + escapeHtml(item.note) + '</div>';
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-danger';
+        delBtn.textContent = 'Smazat';
+        delBtn.addEventListener('click', function() { deleteLog(day, item.id); });
+        div.appendChild(left);
+        div.appendChild(delBtn);
+        container.appendChild(div);
+      });
     }
 
     function deleteLog(day, id) {
